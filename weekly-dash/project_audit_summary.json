@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-08 08:30:09 +0800",
+  "generatedAt": "2026-12-08 13:49:25 +0800",
   "source": "project_reminder_audit.py",
   "projects": [
     {
@@ -224,35 +224,26 @@
       "name": "農業局橋檢案",
       "auditDate": "2026-12-08",
       "version": "V1",
-      "modifiedAt": "2026-12-07 16:05:40",
+      "modifiedAt": "2026-12-08 13:48:20",
       "mode": "active",
       "note": null,
       "riskCounts": {
-        "red": 1,
+        "red": 0,
         "orange": 0,
         "yellow": 0,
         "green": 2
       },
-      "itemCount": 3,
+      "itemCount": 2,
       "topUrgent": {
-        "task": "115年11月工作月報 提送截止",
-        "dueLabel": "115/12/05",
-        "diff": -3,
-        "diffLabel": "逾期3天",
-        "statusLight": "🔴",
+        "task": "115年12月工作月報 提送截止",
+        "dueLabel": "116/01/05",
+        "diff": 28,
+        "diffLabel": "D-28 追蹤",
+        "statusLight": "🟢",
         "owner": "**英麗**",
         "manager": "囿任哥 <@1516964897404092430>"
       },
       "items": [
-        {
-          "task": "115年11月工作月報 提送截止",
-          "dueLabel": "115/12/05",
-          "diff": -3,
-          "diffLabel": "逾期3天",
-          "statusLight": "🔴",
-          "owner": "**英麗**",
-          "manager": "囿任哥 <@1516964897404092430>"
-        },
         {
           "task": "115年12月工作月報 提送截止",
           "dueLabel": "116/01/05",
