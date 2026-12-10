@@ -1,11 +1,11 @@
 {
-  "generatedAt": "2026-12-09 08:30:19 +0800",
+  "generatedAt": "2026-12-10 08:30:21 +0800",
   "source": "project_reminder_audit.py",
   "projects": [
     {
       "key": "water_a",
       "name": "水井甲區",
-      "auditDate": "2026-12-09",
+      "auditDate": "2026-12-10",
       "version": "V3",
       "modifiedAt": "2026-12-07 15:45:54",
       "mode": "active",
@@ -20,8 +20,8 @@
       "topUrgent": {
         "task": "115年12月監造月報",
         "dueLabel": "116/01/10",
-        "diff": 32,
-        "diffLabel": "D-32 追蹤",
+        "diff": 31,
+        "diffLabel": "D-31 追蹤",
         "statusLight": "🟢",
         "owner": "**林全華**",
         "manager": "孝智哥 <@911417165373136897>"
@@ -30,8 +30,8 @@
         {
           "task": "115年12月監造月報",
           "dueLabel": "116/01/10",
-          "diff": 32,
-          "diffLabel": "D-32 追蹤",
+          "diff": 31,
+          "diffLabel": "D-31 追蹤",
           "statusLight": "🟢",
           "owner": "**林全華**",
           "manager": "孝智哥 <@911417165373136897>"
@@ -41,7 +41,7 @@
     {
       "key": "water_b",
       "name": "水井乙區",
-      "auditDate": "2026-12-09",
+      "auditDate": "2026-12-10",
       "version": "V4",
       "modifiedAt": "2026-12-07 15:45:54",
       "mode": "active",
@@ -56,8 +56,8 @@
       "topUrgent": {
         "task": "115年12月監造月報",
         "dueLabel": "116/01/10",
-        "diff": 32,
-        "diffLabel": "D-32 追蹤",
+        "diff": 31,
+        "diffLabel": "D-31 追蹤",
         "statusLight": "🟢",
         "owner": "**陳建榮**",
         "manager": "孝智哥 <@911417165373136897>"
@@ -66,8 +66,8 @@
         {
           "task": "115年12月監造月報",
           "dueLabel": "116/01/10",
-          "diff": 32,
-          "diffLabel": "D-32 追蹤",
+          "diff": 31,
+          "diffLabel": "D-31 追蹤",
           "statusLight": "🟢",
           "owner": "**陳建榮**",
           "manager": "孝智哥 <@911417165373136897>"
@@ -77,7 +77,7 @@
     {
       "key": "water_c",
       "name": "水井丙區",
-      "auditDate": "2026-12-09",
+      "auditDate": "2026-12-10",
       "version": "V5",
       "modifiedAt": "2026-12-07 15:45:54",
       "mode": "active",
@@ -92,8 +92,8 @@
       "topUrgent": {
         "task": "115年12月監造月報",
         "dueLabel": "116/01/10",
-        "diff": 32,
-        "diffLabel": "D-32 追蹤",
+        "diff": 31,
+        "diffLabel": "D-31 追蹤",
         "statusLight": "🟢",
         "owner": "**達哥**",
         "manager": "孝智哥 <@911417165373136897>"
@@ -102,8 +102,8 @@
         {
           "task": "115年12月監造月報",
           "dueLabel": "116/01/10",
-          "diff": 32,
-          "diffLabel": "D-32 追蹤",
+          "diff": 31,
+          "diffLabel": "D-31 追蹤",
           "statusLight": "🟢",
           "owner": "**達哥**",
           "manager": "孝智哥 <@911417165373136897>"
@@ -113,7 +113,7 @@
     {
       "key": "water_d",
       "name": "水井丁區",
-      "auditDate": "2026-12-09",
+      "auditDate": "2026-12-10",
       "version": "V4",
       "modifiedAt": "2026-11-10 08:51:14",
       "mode": "active",
@@ -131,7 +131,7 @@
     {
       "key": "aviation_city",
       "name": "航空城",
-      "auditDate": "2026-12-09",
+      "auditDate": "2026-12-10",
       "version": "V5",
       "modifiedAt": "2026-12-07 17:23:23",
       "mode": "active",
@@ -146,8 +146,8 @@
       "topUrgent": {
         "task": "115年12月整體工作月報 提送截止",
         "dueLabel": "116/01/05",
-        "diff": 27,
-        "diffLabel": "D-27 追蹤",
+        "diff": 26,
+        "diffLabel": "D-26 追蹤",
         "statusLight": "🟢",
         "owner": "**珮婷**",
         "manager": "囿任哥 <@1516964897404092430>"
@@ -156,8 +156,8 @@
         {
           "task": "115年12月整體工作月報 提送截止",
           "dueLabel": "116/01/05",
-          "diff": 27,
-          "diffLabel": "D-27 追蹤",
+          "diff": 26,
+          "diffLabel": "D-26 追蹤",
           "statusLight": "🟢",
           "owner": "**珮婷**",
           "manager": "囿任哥 <@1516964897404092430>"
@@ -167,7 +167,7 @@
     {
       "key": "taipower_69kv",
       "name": "台電69kV",
-      "auditDate": "2026-12-09",
+      "auditDate": "2026-12-10",
       "version": "V1",
       "modifiedAt": "2026-10-27 14:54:10",
       "mode": "active",
@@ -185,7 +185,7 @@
     {
       "key": "taipower_4in1",
       "name": "台電4合1",
-      "auditDate": "2026-12-09",
+      "auditDate": "2026-12-10",
       "version": "V3",
       "modifiedAt": "2026-11-23 11:18:34",
       "mode": "active",
@@ -200,8 +200,8 @@
       "topUrgent": {
         "task": "廣豐D/S監造派駐啟動",
         "dueLabel": "115/12/15（暫定派駐日；待正式確認）",
-        "diff": 6,
-        "diffLabel": "D-6 預告",
+        "diff": 5,
+        "diffLabel": "D-5 預告",
         "statusLight": "🟢",
         "owner": "**巧晴姐**",
         "manager": "孝智哥 <@911417165373136897>"
@@ -210,8 +210,8 @@
         {
           "task": "廣豐D/S監造派駐啟動",
           "dueLabel": "115/12/15（暫定派駐日；待正式確認）",
-          "diff": 6,
-          "diffLabel": "D-6 預告",
+          "diff": 5,
+          "diffLabel": "D-5 預告",
           "statusLight": "🟢",
           "owner": "**巧晴姐**",
           "manager": "孝智哥 <@911417165373136897>"
@@ -222,7 +222,7 @@
     {
       "key": "agri_bridge",
       "name": "農業局橋檢案",
-      "auditDate": "2026-12-09",
+      "auditDate": "2026-12-10",
       "version": "V1",
       "modifiedAt": "2026-12-08 13:48:20",
       "mode": "active",
@@ -237,8 +237,8 @@
       "topUrgent": {
         "task": "115年12月工作月報 提送截止",
         "dueLabel": "116/01/05",
-        "diff": 27,
-        "diffLabel": "D-27 追蹤",
+        "diff": 26,
+        "diffLabel": "D-26 追蹤",
         "statusLight": "🟢",
         "owner": "**英麗**",
         "manager": "囿任哥 <@1516964897404092430>"
@@ -247,8 +247,8 @@
         {
           "task": "115年12月工作月報 提送截止",
           "dueLabel": "116/01/05",
-          "diff": 27,
-          "diffLabel": "D-27 追蹤",
+          "diff": 26,
+          "diffLabel": "D-26 追蹤",
           "statusLight": "🟢",
           "owner": "**英麗**",
           "manager": "囿任哥 <@1516964897404092430>"
@@ -256,8 +256,8 @@
         {
           "task": "期末報告（10 份）",
           "dueLabel": "116/01/06 前提送",
-          "diff": 28,
-          "diffLabel": "D-28 追蹤",
+          "diff": 27,
+          "diffLabel": "D-27 追蹤",
           "statusLight": "🟢",
           "owner": "待指派",
           "manager": null
@@ -267,7 +267,7 @@
     {
       "key": "zhuwei",
       "name": "大園區竹圍市地重劃案",
-      "auditDate": "2026-12-09",
+      "auditDate": "2026-12-10",
       "version": "V1",
       "modifiedAt": "2026-12-08 13:55:51",
       "mode": "active",
@@ -282,8 +282,8 @@
       "topUrgent": {
         "task": "基本設計報告及圖說",
         "dueLabel": "115/12/22（機關指定日基準；尚未指定，暫以 115/12/01 +21 日預排）",
-        "diff": 13,
-        "diffLabel": "D-13 追蹤",
+        "diff": 12,
+        "diffLabel": "D-12 追蹤",
         "statusLight": "🟢",
         "owner": "待指派",
         "manager": null
@@ -292,8 +292,8 @@
         {
           "task": "基本設計報告及圖說",
           "dueLabel": "115/12/22（機關指定日基準；尚未指定，暫以 115/12/01 +21 日預排）",
-          "diff": 13,
-          "diffLabel": "D-13 追蹤",
+          "diff": 12,
+          "diffLabel": "D-12 追蹤",
           "statusLight": "🟢",
           "owner": "待指派",
           "manager": null
@@ -301,8 +301,8 @@
         {
           "task": "整體規劃",
           "dueLabel": "115/12/22（機關指定日基準；尚未指定，暫以 115/12/01 +21 日預排）",
-          "diff": 13,
-          "diffLabel": "D-13 追蹤",
+          "diff": 12,
+          "diffLabel": "D-12 追蹤",
           "statusLight": "🟢",
           "owner": "待指派",
           "manager": null
@@ -310,8 +310,8 @@
         {
           "task": "監造計畫書、設計階段施工中風險評估計畫書",
           "dueLabel": "115/12/22（機關指定日基準；尚未指定，暫以 115/12/01 +21 日預排）",
-          "diff": 13,
-          "diffLabel": "D-13 追蹤",
+          "diff": 12,
+          "diffLabel": "D-12 追蹤",
           "statusLight": "🟢",
           "owner": "待指派",
           "manager": null
@@ -319,8 +319,8 @@
         {
           "task": "管線調查",
           "dueLabel": "115/12/31（機關指定日基準；尚未指定，暫以 115/12/01 +30 日預排）",
-          "diff": 22,
-          "diffLabel": "D-22 追蹤",
+          "diff": 21,
+          "diffLabel": "D-21 追蹤",
           "statusLight": "🟢",
           "owner": "待指派",
           "manager": null
@@ -328,8 +328,8 @@
         {
           "task": "115年12月工作月報及工作紀錄 提送截止",
           "dueLabel": "116/01/05",
-          "diff": 27,
-          "diffLabel": "D-27 追蹤",
+          "diff": 26,
+          "diffLabel": "D-26 追蹤",
           "statusLight": "🟢",
           "owner": "待指派",
           "manager": null
@@ -337,8 +337,8 @@
         {
           "task": "出流管制計畫",
           "dueLabel": "116/01/15（機關指定日基準；尚未指定，暫以 115/12/01 +45 日預排）",
-          "diff": 37,
-          "diffLabel": "D-37 追蹤",
+          "diff": 36,
+          "diffLabel": "D-36 追蹤",
           "statusLight": "🟢",
           "owner": "待指派",
           "manager": null
