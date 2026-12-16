@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16 08:30:13 +0800",
+  "generatedAt": "2026-12-16 16:32:06 +0800",
   "source": "project_reminder_audit.py",
   "projects": [
     {
@@ -187,37 +187,37 @@
       "name": "台電4合1",
       "auditDate": "2026-12-16",
       "version": "V3",
-      "modifiedAt": "2026-11-23 11:18:34",
+      "modifiedAt": "2026-12-16 16:08:01",
       "mode": "active",
       "note": null,
       "riskCounts": {
-        "red": 1,
+        "red": 0,
         "orange": 0,
         "yellow": 0,
-        "green": 0
+        "green": 1
       },
       "itemCount": 1,
       "topUrgent": {
         "task": "廣豐D/S監造派駐啟動",
-        "dueLabel": "115/12/15（暫定派駐日；待正式確認）",
-        "diff": -1,
-        "diffLabel": "逾期1天",
-        "statusLight": "🔴",
+        "dueLabel": "116/01/15（暫定派駐日；待正式確認）",
+        "diff": 30,
+        "diffLabel": "D-30 追蹤",
+        "statusLight": "🟢",
         "owner": "**巧晴姐**",
         "manager": "孝智哥 <@911417165373136897>"
       },
       "items": [
         {
           "task": "廣豐D/S監造派駐啟動",
-          "dueLabel": "115/12/15（暫定派駐日；待正式確認）",
-          "diff": -1,
-          "diffLabel": "逾期1天",
-          "statusLight": "🔴",
+          "dueLabel": "116/01/15（暫定派駐日；待正式確認）",
+          "diff": 30,
+          "diffLabel": "D-30 追蹤",
+          "statusLight": "🟢",
           "owner": "**巧晴姐**",
           "manager": "孝智哥 <@911417165373136897>"
         }
       ],
-      "sourceSha256": "2967860a2f7c23e19972e8d1d4c527265bbd58a4f29dcace224c9575aee6f6a4"
+      "sourceSha256": "e9fa9fec20615ca8feaa994aaca35eac3968d43b5b1d0c25299aca8e5b706a89"
     },
     {
       "key": "agri_bridge",
