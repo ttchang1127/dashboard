@@ -318,6 +318,7 @@ const RANGE_END   = new Date(Date.UTC(2030, 0, 1)); // exclusive
 
 const COMPANY_COLOR = { '世合':'--shihe', '九鼎':'--jiuding', '兆豐':'--zhaofeng' };
 const UNSPEC_COLOR = '--muted';
+const LONGXIAN_HANDOFF = {date:'2027-03-01', label:'116 年 3 月（預排）'};
 
 function P(code,title,phase,end,opts){
   opts = opts || {};
@@ -350,7 +351,11 @@ const groups = [
     {name:'梁繼中', company:'九鼎', projects:[
       P('SD076-05S','中正專案','','2026-11-05'),
       P('SD076-06S','中正專案','','2026-11-05'),
-    ], pending:['後續安排：接龍慈路635巷道路開闢']},
+      P('龍顯聖亭','台電龍顯聖亭案','協辦監造工程師','2028-12-31',{
+        start:LONGXIAN_HANDOFF.date, startLabel:LONGXIAN_HANDOFF.label,
+        predicted:true, note:'預排接任陳宗霆，交接日期待確認',
+      }),
+    ], pending:['116 年 3 月預排接任陳宗霆的龍顯聖亭案監造工作']},
     {name:'蘇鉦', company:'兆豐', projects:[ P('SD116-02S','台電廣豐D/S案','','2029-12-31'), P('ZF056','航空城監造案','監造','2028-11-01',{start:'2026-11-02'}) ]},
     {name:'梅德鍾', company:'世合', projects:[ P('SD116-04S','台電觀音中大案','主辦工程師','2029-09-30') ]},
     {name:'陳品圻', company:'世合', projects:[ P('SD116-04S','台電觀音中大案','協辦監造工程員','2029-09-30') ]},
@@ -485,7 +490,13 @@ const groups = [
       P('龍顯聖亭','台電龍顯聖亭案','主辦監造工程師','2028-12-31',{start:'2026-10-14'}),
     ]},
     {name:'陳宇智', company:'世合', projects:[ P('龍顯聖亭','台電龍顯聖亭案','執行','2028-12-31',{start:'2026-10-14'}) ]},
-    {name:'陳宗霆', company:'世合', projects:[ P('SC573-05S','A7變一','光達作業','2028-12-31'), P('龍顯聖亭','台電龍顯聖亭案','協辦監造工程員','2028-12-31',{start:'2026-10-14'}) ]},
+    {name:'陳宗霆', company:'世合', projects:[
+      P('SC573-05S','A7變一','光達作業','2028-12-31'),
+      P('龍顯聖亭','台電龍顯聖亭案','協辦監造工程員',LONGXIAN_HANDOFF.date,{
+        start:'2026-10-14', endLabel:'交接於 '+LONGXIAN_HANDOFF.label,
+        note:'預排交接給梁繼中，交接日期待確認',
+      }),
+    ]},
     {name:'黃雲潔', company:'世合', projects:[ P('龍顯聖亭','台電龍顯聖亭案','工務助理','2028-12-31',{start:'2026-10-14'}) ]},
     {name:'黃阡維', company:'世合', projects:[ P('龍顯聖亭','台電龍顯聖亭案','職安人員','2028-12-31',{start:'2026-10-01'}) ]},
   ]},
@@ -554,7 +565,7 @@ function barHTML(proj, colorVar){
   const s = pct(d(proj.start));
   const e = pct(d(proj.end));
   const w = Math.max(e - s, 0.6);
-  const urg = urgencyColor(proj.end);
+  const urg = proj.endLabel ? null : urgencyColor(proj.end);
   const label = [proj.code, proj.title, proj.phase].filter(Boolean).join(' ・ ');
   return '<div class="bar'+(proj.predicted?' predicted':'')+'" '
     + 'style="left:'+s+'%; width:'+w+'%; background:var('+colorVar+');" '
@@ -572,9 +583,11 @@ function ttText(p){
   const parts = [];
   parts.push((p.code?p.code+'　':'')+(p.title||''));
   if(p.phase) parts.push('階段／角色：'+p.phase);
-  parts.push('期程：'+fmt(d(p.start))+' → '+fmt(d(p.end)));
-  const dl = daysUntil(p.end);
-  parts.push(dl>=0 ? ('距結案 '+dl+' 天') : ('已逾期 '+Math.abs(dl)+' 天'));
+  parts.push('期程：'+(p.startLabel || fmt(d(p.start)))+' → '+(p.endLabel || fmt(d(p.end))));
+  if(!p.endLabel){
+    const dl = daysUntil(p.end);
+    parts.push(dl>=0 ? ('距結案 '+dl+' 天') : ('已逾期 '+Math.abs(dl)+' 天'));
+  }
   if(p.predicted) parts.push('（預計，尚未定案）');
   if(p.note) parts.push('備註：'+p.note);
   return parts.join('\n');
@@ -638,8 +651,9 @@ function buildKPIs(){
   const totalPeople = all.length;
   const allProjects = all.flatMap(p=>p.projects);
   const totalProjects = allProjects.length;
-  const soon45 = allProjects.filter(p=>daysUntil(p.end)>=0 && daysUntil(p.end)<=45).length;
-  const soon90 = allProjects.filter(p=>daysUntil(p.end)>=0 && daysUntil(p.end)<=90).length;
+  const datedEnds = allProjects.filter(p=>!p.endLabel);
+  const soon45 = datedEnds.filter(p=>daysUntil(p.end)>=0 && daysUntil(p.end)<=45).length;
+  const soon90 = datedEnds.filter(p=>daysUntil(p.end)>=0 && daysUntil(p.end)<=90).length;
   const kpis = [
     {n:totalPeople, l:'參與人員'},
     {n:totalProjects, l:'進行中案件'},
