@@ -414,15 +414,33 @@
         return h;
     }
 
+    // 涵蓋月份：同一年只寫一次年份
+    function coverText(p) {
+        const a = parseYm(p.firstMonth), b = parseYm(p.lastMonth);
+        return a.y === b.y ? `${a.y}年${a.m}～${b.m}月` : `${a.y}年${a.m}月～${b.y}年${b.m}月`;
+    }
+    function billMonthText(p) { const d = parseDate(p.billDate); return `${d.y}年${d.m}月`; }
+
+    // 頂部：下次請款金額（大字）＋四次請款金額與月份
     function headlineHtml(cfg, model) {
         const nb = nextBilling(cfg, model.today, model);
         const todayLine = `今天 ${fmtDate(model.today)}（台北時間）`;
-        if (!nb) {
-            return `<div class="tb-headline" role="status"><p class="tb-big">已無排定的請款</p><p class="tb-sub">${todayLine}｜四期請款日都已過。</p></div>`;
-        }
-        const p = nb.period;
-        return `<div class="tb-headline" role="status"><p class="tb-big">下次請款：${fmtDate(nb.billDate)}（預估），預估金額 NT$${formatMoney(nb.amount)}</p>` +
-            `<p class="tb-sub">第${p.n}次請款｜涵蓋 ${esc(p.firstMonth.replace("-", "/"))}～${esc(p.lastMonth.replace("-", "/"))}｜備料期約 ${cfg.prepDays} 天｜${todayLine}</p></div>`;
+        const main = nb
+            ? `<p class="tb-next-label">下次請款金額（預估）</p>` +
+              `<p class="tb-next"><span class="tb-next-amt">NT$${formatMoney(nb.amount)}</span> <span class="tb-next-when">${billMonthText(nb.period)}請款</span></p>` +
+              `<p class="tb-sub">第${nb.n}次請款｜預估請款日 ${fmtDate(nb.billDate)}｜涵蓋 ${coverText(nb.period)}｜${todayLine}</p>`
+            : `<p class="tb-big">已無排定的請款</p><p class="tb-sub">${todayLine}｜四期請款日都已過。</p>`;
+        const cards = model.periods.map((p) => {
+            const isNext = !!nb && p.n === nb.n;
+            const isPast = !nb || p.n < nb.n;
+            const tag = isNext ? "<em>下次</em>" : isPast ? "<em>請款日已過</em>" : "";
+            return `<li class="tb-pay${isNext ? " is-next" : ""}${isPast ? " is-past" : ""}">` +
+                `<span class="tb-pay-n">第${p.n}次${tag}</span>` +
+                `<b class="tb-pay-amt">NT$${formatMoney(p.total)}</b>` +
+                `<span class="tb-pay-when">${billMonthText(p)}請款</span>` +
+                `<span class="tb-pay-cover">涵蓋 ${coverText(p)}</span></li>`;
+        }).join("");
+        return `<div class="tb-headline">${main}<ol class="tb-pays" aria-label="四次請款金額與月份（預估）">${cards}</ol></div>`;
     }
 
     function renderHtml(cfg, todayStr, year, model) {
@@ -454,6 +472,22 @@
 .tb-root *{box-sizing:border-box}
 .tb-headline{border:1px solid #e7ddcf;border-left:8px solid #1f766e;border-radius:18px;background:#fffdf8;padding:14px 18px}
 .tb-big{font-size:clamp(1.25rem,5vw,2.1rem);font-weight:800;line-height:1.3;overflow-wrap:anywhere;margin:0}
+.tb-next-label{margin:0;font-size:1rem;font-weight:700;color:#57534e}
+.tb-next{margin:2px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 16px;line-height:1.15}
+.tb-next-amt{font-size:clamp(2.3rem,9vw,4rem);font-weight:800;color:#155e57;font-variant-numeric:tabular-nums}
+.tb-next-when{font-size:clamp(1.2rem,4.5vw,1.9rem);font-weight:800}
+.tb-pays{list-style:none;margin:16px 0 2px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tb-pay{display:flex;flex-direction:column;gap:2px;border:2px solid #e7ddcf;border-radius:14px;background:#fff;padding:11px 13px}
+.tb-pay.is-next{border-color:#1f766e;background:#ecf7f4}
+.tb-pay.is-past{color:#57534e;background:#f7f4ee}
+.tb-pay-n{font-size:.85rem;font-weight:700}
+.tb-pay-n em{display:inline-block;font-style:normal;font-size:.72rem;margin-left:6px;padding:0 8px;border-radius:999px;background:#1f766e;color:#fff}
+.tb-pay.is-past .tb-pay-n em{background:#57534e}
+.tb-pay-amt{font-size:1.4rem;line-height:1.3;font-variant-numeric:tabular-nums}
+.tb-pay-when{font-size:1.05rem;font-weight:700}
+.tb-pay-cover{font-size:.8rem;color:#57534e}
+@media (max-width:900px){.tb-pays{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:640px){.tb-headline{padding:14px}.tb-pays{grid-template-columns:minmax(0,1fr);gap:8px}.tb-pay{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;gap:0 8px;padding:8px 10px}.tb-pay-n{grid-area:1 / 1}.tb-pay-when{grid-area:1 / 2;font-size:1rem;text-align:right}.tb-pay-amt{grid-area:2 / 1 / 3 / 3}.tb-pay-cover{grid-area:3 / 1 / 4 / 3}}
 .tb-big2{font-size:clamp(1.1rem,4vw,1.6rem);font-weight:800;line-height:1.3;overflow-wrap:anywhere;margin:0}
 .tb-sub{font-size:.85rem;color:#57534e;margin:.35rem 0 0;overflow-wrap:anywhere}
 .tb-toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:16px 0 8px}
