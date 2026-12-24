@@ -325,6 +325,10 @@ function P(code,title,phase,end,opts){
   return Object.assign({code,title,phase,start:opts.start||'2026-09-22',end}, opts);
 }
 
+const LONGCI_PROJECT = P('龍慈路專案','','','2029-02-09',{
+  start:'2027-02-10', predicted:true, note:'預計執行 2 年',
+});
+
 const groups = [
   { key:'yaotang', title:'耀堂組（台電廣豐組）', desc:'台電廣豐 D/S 案人力。', people:[
     {name:'黃明秋', company:'世合', projects:[ P('廣豐D/S','台電廣豐D/S案','職安人員','2029-12-31',{start:'2026-11-01'}) ]},
@@ -508,7 +512,11 @@ const groups = [
   ]},
 
   { key:'ungrouped', title:'尚未分組', desc:'目前尚未編組的人員與既有案件。', people:[
-    {name:'李俊毅', company:'世合', projects:[ P('SC846-01S','青山路專案','','2026-10-31') ], pending:['後續：接龍慈路專案']},
+    {name:'李俊毅', company:'世合', projects:[
+      P('SC846-01S','青山路專案','','2026-10-31'),
+      LONGCI_PROJECT,
+    ]},
+    {name:'沈秉原', projects:[ LONGCI_PROJECT ]},
     {name:'吳諾樸', company:'九鼎', projects:[ P('JD049-01S','機動開口－現場','','2027-03-31') ], pending:['後續：暫無安排案件']},
     {name:'田浩帆', company:'九鼎', projects:[
       P('JD049-01S','機動開口－駐廠','','2027-03-31'),
