@@ -50,7 +50,7 @@
                     { role: "safety",    person: "潘國揚", segments: [seg("2026-09-14")] },
                     // 蕭凱馨 2027/2 仍在觀音交接，不計費；2027/3/1 起調廣豐（協辦監造工程員）
                     { role: "clerk",     person: "蕭凱馨", segments: [seg("2026-09-14", "2027-01-31"), { from: "2027-02-01", to: "2027-02-28", handover: true }] },
-                    { role: "clerk",     person: "姚小姐", segments: [seg("2027-02-01")] }
+                    { role: "clerk",     person: "姚佩吟", segments: [seg("2027-02-01")] }
                 ]
             },
             {
