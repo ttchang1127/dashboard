@@ -1,5 +1,5 @@
 /* ====================================================================
- * 台電 4 合 1請款預估頁：計算（純函式）＋畫面
+ * 台電 4 合 1 請款預估頁：計算（純函式）＋畫面
  *
  * 資料全在 taipower_4in1_billing_config.js；這裡不放人名、日期、單價。
  * 計算部分不碰 DOM，node 可 require；畫面部分只在 mount() 才碰 DOM。
@@ -134,6 +134,25 @@
         return out;
     }
 
+    // 貳的 7 項，照契約項次排
+    function feeItems(cfg) {
+        const f = cfg.fees;
+        return f.ratioItems.map((x) => ({ no: x.no, key: x.key, name: x.name, contract: x.amount }))
+            .concat([
+                { no: f.vehicle.no, key: "vehicle", name: f.vehicle.name, contract: f.vehicle.unit * f.vehicle.contractCount },
+                { no: f.award.no, key: "award", name: f.award.name, contract: f.award.unit * f.award.contractCount, note: "有得獎才請" }
+            ]).sort((x, y) => x.no - y.no);
+    }
+
+    // 逐項取整數（最大餘數法），讓各項加總剛好等於 total
+    function splitRounded(raws, total) {
+        const out = raws.map((v) => Math.floor(v));
+        const order = raws.map((v, i) => ({ i, r: v - Math.floor(v) })).sort((x, y) => y.r - x.r || x.i - y.i);
+        const left = total - out.reduce((s, v) => s + v, 0);
+        for (let k = 0; k < left; k++) out[order[k % order.length].i]++;
+        return out;
+    }
+
     function compute(cfg, todayStr) {
         cfg = cfg || getConfig();
         todayStr = todayStr || resolveToday();
@@ -206,7 +225,13 @@
                 const b_raw = ratio + vehicle + award;
                 const c_raw = (a_raw + b_raw) * cfg.taxRate;
                 const a = Math.round(a_raw), b = Math.round(b_raw), cc = Math.round(c_raw);
-                byCase[c.key] = { a_raw, b_raw, c_raw, a, b, c: cc, total: a + b + cc, ratio, ratioItems, vehicle, award, directorPm };
+                const rawOf = { vehicle, award };
+                ratioItems.forEach((it) => { rawOf[it.key] = it.value; });
+                const itemKeys = feeItems(cfg).map((it) => it.key);
+                const parts = splitRounded(itemKeys.map((k) => rawOf[k]), b);
+                const items = {};
+                itemKeys.forEach((k, i) => { items[k] = parts[i]; });
+                byCase[c.key] = { items, a_raw, b_raw, c_raw, a, b, c: cc, total: a + b + cc, ratio, ratioItems, vehicle, award, directorPm };
                 total += a + b + cc;
             });
             cumulative += total;
@@ -396,6 +421,31 @@
         return h;
     }
 
+    // 請款明細：壹、貳 7 項、參逐項列出；caseKey 空白＝四案合計
+    function detailTableHtml(cfg, model, caseKey) {
+        const keys = caseKey ? [caseKey] : model.cases.map((c) => c.key);
+        const all = !caseKey;
+        const vals = (pick) => model.periods.map((p) => keys.reduce((s, k) => s + pick(p.cases[k]), 0));
+        const row = (cls, label, contract, nums) => `<tr${cls ? ` class="${cls}"` : ""}><th scope="row" class="tb-item">${label}</th>` +
+            (all ? `<td class="n">${formatMoney(contract)}</td>` : "") +
+            nums.map((v) => `<td class="n">${formatMoney(v)}</td>`).join("") +
+            `<td class="n"><b>${formatMoney(nums.reduce((s, v) => s + v, 0))}</b></td></tr>`;
+        const items = feeItems(cfg);
+        const bContract = items.reduce((s, it) => s + it.contract, 0);
+        let h = `<div class="tb-scroll-x" tabindex="0" role="region" aria-label="請款明細（可左右捲動）"><table class="tb-table tb-detail"><caption>單位：元，全部是預估</caption><thead><tr><th scope="col">項目</th>`;
+        if (all) h += `<th scope="col">契約金額</th>`;
+        model.periods.forEach((p) => { h += `<th scope="col">第${p.n}次<br>${billMonthText(p)}</th>`; });
+        h += `<th scope="col">累計</th></tr></thead><tbody>`;
+        h += row("tb-subrow", "壹　監造人事費", cfg.pieceContractSubtotal, vals((x) => x.a));
+        h += row("tb-subrow", "貳　設施（備）及其他費用", bContract, vals((x) => x.b));
+        items.forEach((it) => {
+            h += row("", `<span class="tb-no">${it.no}.</span>${esc(it.name)}${it.note ? `<small>${esc(it.note)}</small>` : ""}`, it.contract, vals((x) => x.items[it.key]));
+        });
+        h += row("tb-subrow", `參　${esc(cfg.taxName)}`, cfg.taxContract, vals((x) => x.c));
+        h += row("tb-sumrow", "請款合計（壹＋貳＋參）", cfg.contractTotal, vals((x) => x.total));
+        return h + `</tbody></table></div>`;
+    }
+
     function contractTableHtml(model) {
         const real = model.cases.filter((c) => !c.blank);
         let h = `<div class="tb-scroll-x" tabindex="0" role="region" aria-label="契約數量表（可左右捲動）"><table class="tb-table"><caption>契約數量表（人月；南港暫用數量＝契約人月 − 三案全期預估）</caption><thead><tr><th scope="col">職類</th><th scope="col">契約人月</th>`;
@@ -443,7 +493,7 @@
         return `<div class="tb-headline">${main}<ol class="tb-pays" aria-label="四次請款金額與月份（預估）">${cards}</ol></div>`;
     }
 
-    function renderHtml(cfg, todayStr, year, model) {
+    function renderHtml(cfg, todayStr, year, model, caseKey) {
         cfg = cfg || getConfig();
         todayStr = todayStr || resolveToday();
         model = model || compute(cfg, todayStr);
@@ -457,11 +507,14 @@
             `<span class="tb-hint">滑鼠移到格子上，或點一下格子，看天數、人月、金額。</span></div>` +
             legendHtml(cfg) +
             `<div class="tb-scroll-x tb-heat" tabindex="0" role="region" aria-label="${yr - 1911}年派駐熱力圖（可左右捲動）">${heatmapHtml(cfg, model, yr)}</div>` +
+            `<div class="tb-h3row"><h3 class="tb-h3">請款明細（逐項）</h3><label for="tb-case">案別：</label><select id="tb-case" class="tb-select">` +
+            `<option value="">四案合計</option>${model.cases.map((c) => `<option value="${esc(c.key)}"${c.key === caseKey ? " selected" : ""}>${esc(c.name)}</option>`).join("")}</select></div>` +
+            detailTableHtml(cfg, model, caseKey) +
             `<h3 class="tb-h3">累計請款表</h3>` + billingTableHtml(cfg, model) +
             `<h3 class="tb-h3">契約數量表</h3>` + contractTableHtml(model) +
             `<div class="tb-total116"><p class="tb-big2">${y116.rocYear} 年度預計總額（${esc(y116.label)}）：NT$${formatMoney(y116.total)}</p>` +
             `<p class="tb-sub">＝ ${y116.periodNs.map((n) => `第${n}次 NT$${formatMoney(model.periods[n - 1].total)}`).join(" ＋ ")}（${y116.rocYear} 年請款的各期；第1次涵蓋 115 年，不列入）</p></div>` +
-            `<p class="tb-note">說明：全部是預估；式項目按壹的累計比例；南港數量暫用剩餘數。列上的累計金額只計壹（人事費）；貳、參在累計請款表。得獎費預設沒有，設定檔列了才加。</p>` +
+            `<p class="tb-note">說明：全部是預估；式項目按壹的累計比例；南港數量暫用剩餘數。列上的累計金額只計壹（人事費）；貳、參在請款明細和累計請款表。得獎費預設沒有，設定檔列了才加。</p>` +
             `<div class="tb-tip" role="tooltip" hidden></div>` +
             `</div>`;
     }
@@ -566,6 +619,15 @@ button.tb-cell{cursor:pointer}
 .tb-today{position:absolute;top:46px;bottom:0;width:0;border-left:2px dashed #be123c;z-index:3}
 .tb-today span{position:absolute;bottom:0;left:3px;font-size:10px;color:#be123c;background:#fffdf8;padding:0 2px;writing-mode:horizontal-tb}
 .tb-h3{font-size:1.15rem;font-weight:800;margin:22px 0 8px}
+.tb-h3row{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:22px 0 8px}
+.tb-h3row .tb-h3{margin:0 10px 0 0}
+.tb-detail .tb-item{position:sticky;left:0;z-index:1;white-space:normal;width:44%;min-width:260px;font-weight:500;line-height:1.45}
+.tb-detail thead th:first-child{position:sticky;left:0;z-index:2}
+.tb-detail .tb-no{display:inline-block;min-width:1.5em}
+.tb-detail .tb-item small{display:inline-block;margin-left:6px;color:#78716c}
+.tb-detail .tb-subrow th,.tb-detail .tb-subrow td{background:#faf5ea;font-weight:700}
+.tb-detail .tb-sumrow th{font-weight:700}
+@media (max-width:640px){.tb-detail .tb-item{min-width:150px;width:150px;font-size:.74rem;padding:6px 8px}}
 .tb-table{border-collapse:collapse;font-size:.8rem;min-width:100%;white-space:nowrap}
 .tb-table caption{caption-side:top;text-align:left;font-size:.75rem;color:#78716c;padding:8px 10px}
 .tb-table th,.tb-table td{border:1px solid #eee4d4;padding:6px 10px;text-align:center}
@@ -598,6 +660,7 @@ button.tb-cell{cursor:pointer}
         const today = opts.today || resolveToday();
         const model = compute(cfg, today);
         let year = opts.year || defaultYear(cfg, today);
+        let caseKey = "";
 
         let pinned = null;
         const tipEl = () => el.querySelector(".tb-tip");
@@ -625,8 +688,15 @@ button.tb-cell{cursor:pointer}
         });
         el.addEventListener("keydown", (e) => { if (e.key === "Escape") hide(); });
         el.addEventListener("change", (e) => {
-            if (e.target.id !== "tb-year") return;
-            year = +e.target.value; draw();
+            const id = e.target.id;
+            if (id === "tb-year") { year = +e.target.value; draw(); } else if (id === "tb-case") {
+                // 只換明細表，不動上面的熱力圖
+                caseKey = e.target.value;
+                const box = document.createElement("div");
+                box.innerHTML = detailTableHtml(cfg, model, caseKey);
+                el.querySelector(".tb-detail").parentNode.replaceWith(box.firstChild);
+                return;
+            } else return;
             const s2 = el.querySelector("#tb-year"); if (s2) s2.focus();
         });
 
@@ -640,7 +710,7 @@ button.tb-cell{cursor:pointer}
         }
         function draw() {
             pinned = null;
-            el.innerHTML = renderHtml(cfg, today, year, model);
+            el.innerHTML = renderHtml(cfg, today, year, model, caseKey);
             el.querySelectorAll(".tb-scroll-x").forEach((x) => x.addEventListener("scroll", hide, { passive: true }));
             scrollToToday();
         }
@@ -650,6 +720,6 @@ button.tb-cell{cursor:pointer}
     return {
         parseDate, dateKey, daysInMonth, todayTaipei, parseTodayParam, resolveToday,
         monthPersonMonths, heatLevel, formatMoney, compute, nextBilling,
-        renderHtml, mount
+        renderHtml, detailTableHtml, mount
     };
 });
