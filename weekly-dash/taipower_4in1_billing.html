@@ -2,55 +2,34 @@
 <html lang="zh-Hant">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#0e3b34">
     <meta name="robots" content="noindex,nofollow">
     <title>台電4合1請款預估</title>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@500;700;900&family=Noto+Sans+TC:wght@500;700;900&display=swap" rel="stylesheet">
     <style>
-        * { box-sizing: border-box; }
         body {
             margin: 0;
-            min-height: 100vh;
-            padding: 16px;
-            overflow-x: hidden;
-            font-family: "DM Sans", "Noto Sans TC", sans-serif;
-            line-height: 1.5;
-            color: #1f2937;
-            background: linear-gradient(180deg, #f8f5ef 0%, #f3efe7 100%);
+            overflow-x: clip;
+            background: #f4f6f3;
+            color: #14201c;
+            font: 500 16px/1.6 "DM Sans", "Noto Sans TC", sans-serif;
         }
-        .page { max-width: 80rem; margin: 0 auto; }
-        .page-head { padding: 8px 8px 16px; }
-        .page-head h1 { margin: 0; font-size: clamp(1.5rem, 5vw, 2.4rem); line-height: 1.25; }
-        .page-head p { margin: 6px 0 0; font-size: .9rem; color: #57534e; }
-        .panel {
-            padding: 24px;
-            border: 1px solid #e7ddcf;
-            border-radius: 28px;
-            background: #fffdfa;
-            box-shadow: 0 12px 36px rgba(98, 72, 44, 0.08);
-        }
-        .load-error { color: #b91c1c; font-weight: 700; }
-        @media (min-width: 1024px) { body { padding: 32px; } }
-        @media (max-width: 640px) { .panel { padding: 18px; border-radius: 22px; } }
+        .load { padding: 32px 20px; font-weight: 700; }
     </style>
 </head>
 <body>
-    <div class="page">
-        <header class="page-head">
-            <h1>台電4合1請款預估</h1>
-            <p>四案派駐熱力圖、四期請款金額、契約數量。全部是預估。</p>
-        </header>
-        <main id="billing" class="panel">資料載入中…</main>
-    </div>
-    <script src="./taipower_4in1_billing_config.js?v=20261224-items"></script>
-    <script src="./taipower_4in1_billing.js?v=20261224-items"></script>
+    <main id="billing"><p class="load">資料載入中…</p></main>
+    <script src="./taipower_4in1_billing_config.js?v=20261224-ui"></script>
+    <script src="./taipower_4in1_billing.js?v=20261224-ui"></script>
     <script>
         (function () {
             var root = document.getElementById("billing");
             try {
                 window.TaipowerBilling.mount(root);
             } catch (error) {
-                root.innerHTML = '<p class="load-error" role="alert">請款資料載入失敗，請重新整理。</p>';
+                root.innerHTML = '<p class="load" role="alert">請款資料載入失敗，請重新整理。</p>';
             }
         })();
     </script>
