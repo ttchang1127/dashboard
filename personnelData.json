@@ -769,14 +769,6 @@
     "seniority": ""
   },
   {
-    "name": "洪宜均",
-    "group": "無組別",
-    "role": "",
-    "education": "",
-    "certificates": [],
-    "seniority": "0年3月"
-  },
-  {
     "name": "侯品辛",
     "group": "台電廣豐",
     "role": "",
@@ -828,7 +820,7 @@
     "name": "管傳鈐",
     "group": "台電廣豐",
     "role": "",
-    "education": "#N/A",
+    "education": "",
     "certificates": [],
     "seniority": "0年1月"
   },
@@ -842,8 +834,8 @@
   },
   {
     "name": "沈秉原",
-    "group": "#N/A",
-    "role": "#N/A",
+    "group": "無組別",
+    "role": "",
     "education": "#N/A",
     "certificates": [],
     "seniority": "0年1月"
