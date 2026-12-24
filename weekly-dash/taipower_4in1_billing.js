@@ -144,12 +144,11 @@
             ]).sort((x, y) => x.no - y.no);
     }
 
-    // 逐項取整數（最大餘數法），讓各項加總剛好等於 total
-    function splitRounded(raws, total) {
-        const out = raws.map((v) => Math.floor(v));
-        const order = raws.map((v, i) => ({ i, r: v - Math.floor(v) })).sort((x, y) => y.r - x.r || x.i - y.i);
-        const left = total - out.reduce((s, v) => s + v, 0);
-        for (let k = 0; k < left; k++) out[order[k % order.length].i]++;
+    // 逐項四捨五入，尾數放在第 5 項（圖說報告費），讓 7 項加總剛好等於 total；Excel 用同一條規則
+    const restKey = "drawings";
+    function splitRounded(keys, raws, total) {
+        const out = raws.map((v) => Math.round(v)), k = keys.indexOf(restKey);
+        out[k] = total - out.reduce((t, v, n) => (n === k ? t : t + v), 0);
         return out;
     }
 
@@ -230,7 +229,7 @@
                 const rawOf = { vehicle, award };
                 ratioItems.forEach((it) => { rawOf[it.key] = it.value; });
                 const itemKeys = feeItems(cfg).map((it) => it.key);
-                const parts = splitRounded(itemKeys.map((k) => rawOf[k]), b);
+                const parts = splitRounded(itemKeys, itemKeys.map((k) => rawOf[k]), b);
                 const items = {};
                 itemKeys.forEach((k, i) => { items[k] = parts[i]; });
                 byCase[c.key] = { items, a_raw, b_raw, c_raw, a, b, c: cc, total: a + b + cc, ratio, ratioItems, vehicle, award, directorPm };
@@ -456,7 +455,7 @@
             `<div class="tb-quick"><button type="button" class="tb-btn" data-act="all">全選</button>${nb ? `<button type="button" class="tb-btn" data-act="next">只看下次</button>` : ""}<button type="button" class="tb-btn" data-act="none">清除</button></div></div>` +
             `<div class="tb-picks">${cards}</div><div class="tb-chips" role="group" aria-label="案別"><span>案別</span>${chips}</div>` +
             `<div class="tb-result"><p class="tb-res-scope" data-out="scope"></p><p class="tb-res-total" data-out="total">NT$0</p><p class="tb-res-pct" data-out="pct"></p>` +
-            `<button type="button" class="tb-btn tb-copy" data-act="copy">複製摘要</button></div>` +
+            `<div class="tb-out"><button type="button" class="tb-btn tb-excel" data-act="excel" aria-label="下載 Excel"><span>下載&nbsp;</span>Excel</button><button type="button" class="tb-btn tb-copy" data-act="copy">複製摘要</button></div></div>` +
             `<p class="tb-sr" aria-live="polite" data-out="live"></p><textarea class="tb-copybox" aria-label="請款摘要（可選取複製）" readonly hidden></textarea></section>`;
     }
 
@@ -672,7 +671,11 @@ input:checked + .tb-pick-in .tb-tick::after{content:"";position:absolute;left:8p
 .tb-res-scope{font-weight:700;color:#cfe6dc}
 .tb-res-total{font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
 .tb-res-pct{font-weight:700;color:var(--gold)}
+.tb-out{display:flex;gap:8px}
 .tb-root .tb-copy{background:#fff;color:var(--pine);border-color:#fff;min-width:108px}
+.tb-root .tb-excel{background:var(--gold);color:var(--ink);border-color:var(--gold);min-width:108px}
+.tb-root .tb-excel:hover{background:#ffd878;border-color:#ffd878}
+.tb-root .tb-excel:disabled{opacity:.45;cursor:not-allowed}
 .tb-copybox{display:block;width:100%;height:170px;margin:12px 0 18px;padding:12px;border:1px solid var(--line);border-radius:10px;font:inherit;font-size:16px}
 .tb-copybox[hidden]{display:none}
 
@@ -828,7 +831,7 @@ button.tb-case-in[aria-expanded=true]::before{transform:rotate(45deg)}
 @media (max-width:900px){.tb-picks{grid-template-columns:repeat(2,minmax(0,1fr))}.tb-two{grid-template-columns:minmax(0,1fr);gap:40px}.tb-result{grid-template-columns:minmax(0,1fr) auto}.tb-res-pct{grid-column:1}}
 @media (max-width:640px){.tb-root{--tb-lw:100px;padding-bottom:calc(132px + env(safe-area-inset-bottom))}.tb-wrap{padding:0 16px}.tb-hero{padding:24px 0 92px}.tb-hero-row{margin-top:16px}.tb-count b{font-size:2rem}
 .tb-panel{padding:20px 16px 18px;margin-top:-64px}.tb-picks{grid-template-columns:minmax(0,1fr);gap:8px}.tb-pick-in{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;padding:11px 14px}.tb-pick-n{grid-area:1 / 1}.tb-pick-amt{grid-area:2 / 1;margin:0;font-size:1.35rem}.tb-pick-when{grid-area:3 / 1}.tb-pick-cover{grid-area:3 / 2}
-.tb-result{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-radius:16px 16px 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:0 12px;box-shadow:0 -8px 24px rgba(14,59,52,.28)}.tb-res-scope{grid-column:1 / -1;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-res-total{font-size:1.6rem}.tb-res-pct{grid-area:3 / 1;font-size:.86rem}.tb-root .tb-copy{grid-area:2 / 2 / 4 / 3}
+.tb-result{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-radius:16px 16px 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:0 12px;box-shadow:0 -8px 24px rgba(14,59,52,.28)}.tb-res-scope{grid-column:1 / -1;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-res-total{font-size:1.6rem}.tb-res-pct{grid-area:3 / 1;font-size:.86rem}.tb-out{grid-area:2 / 2 / 4 / 3;gap:6px}.tb-root .tb-out .tb-btn{min-width:0;padding:0 9px;font-size:.86rem}.tb-excel span{display:none}.tb-root .tb-res-total{font-size:1.32rem}
 .tb-bar-area{height:200px}.tb-bar-col{height:calc(var(--h) * 160px)}.tb-bar-top{font-size:.84rem}.tb-bar-n{font-size:.92rem}.tb-bar-m{font-size:.76rem;white-space:nowrap}.tb-cases li{grid-template-columns:5.8em minmax(0,1fr) 6em;font-size:.9rem}
 .tb-label{padding:0 6px}.tb-who small{display:block;margin-left:0;font-size:9px}.tb-table{font-size:.84rem}.tb-table th,.tb-table td{padding:8px 9px}.tb-detail .tb-item{min-width:150px;width:150px;font-size:.82rem}.tb-detail .tb-item small{margin-left:0}.tb-total116{padding:20px 16px}}
 @media (prefers-reduced-motion:reduce){.tb-root *,.tb-root *::before,.tb-root *::after{transition:none!important}}
@@ -899,6 +902,19 @@ button.tb-case-in[aria-expanded=true]::before{transform:rotate(45deg)}
             }
             model.periods.forEach((p) => { $(`[data-pamt="${p.n}"]`).textContent = "NT$" + formatMoney(summarize(cfg, model, [p.n], st.caseKeys).total); });
             box.hidden = true;
+            $(".tb-excel").disabled = !s.periodNs.length || !s.caseKeys.length || !win.TaipowerExcel;
+        }
+
+        // 下載 Excel：範圍跟著勾選
+        function downloadExcel() {
+            const X = win.TaipowerExcel;
+            const o = X.webOptions(cfg, model, st.periodNs, st.caseKeys, `${periodText(st.periodNs)}｜${caseText(model, st.caseKeys)}`);
+            const url = win.URL.createObjectURL(new win.Blob([X.workbook(cfg, model, o).bytes], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }));
+            const a = document.createElement("a");
+            a.href = url; a.download = o.fileName;
+            document.body.appendChild(a); a.click(); a.remove();
+            win.setTimeout(() => win.URL.revokeObjectURL(url), 10000);
+            out("live").textContent = `已下載 ${o.fileName}`;
         }
 
         function saveHash() {
@@ -992,6 +1008,7 @@ button.tb-case-in[aria-expanded=true]::before{transform:rotate(45deg)}
             if (act === "none") { st.periodNs = []; refresh(); }
             if (act === "bar") togglePeriod(+b.getAttribute("data-n"));
             if (act === "copy") copySummary();
+            if (act === "excel") downloadExcel();
             if (act === "fees") { st.feesOpen = !st.feesOpen; paint("detail", detailTableHtml(cfg, model, st.periodNs, st.caseKeys, st.feesOpen)); saveHash(); }
             if (act === "case") { const k = b.getAttribute("data-c"); st.closed[k] = !st.closed[k]; paint("heat", heatmapHtml(cfg, model, st)); }
         });
