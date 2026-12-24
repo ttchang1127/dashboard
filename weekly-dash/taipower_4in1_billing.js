@@ -585,7 +585,7 @@
             `<div class="tb-quick"><button type="button" class="tb-btn" data-act="all">全選</button>${nb ? `<button type="button" class="tb-btn" data-act="next">只看下次</button>` : ""}<button type="button" class="tb-btn" data-act="none">清除</button>` +
             `<label class="tb-upto"><span>累計到 第</span><select data-act="upto" data-k="upto" aria-label="累計到第幾次請款（勾選第 1 次到所選的次別）">${opts}</select><span>次</span></label></div></div>` +
             `<div class="tb-years">${rows}</div><div class="tb-chips" role="group" aria-label="案別"><span>案別</span>${chips}</div>` +
-            `<div class="tb-result"><p class="tb-res-scope" data-out="scope"></p><p class="tb-res-total" data-out="total">NT$0</p><p class="tb-res-pct" data-out="pct"></p>` +
+            `<div class="tb-result"><p class="tb-res-scope" data-out="scope"></p><p class="tb-res-total" data-out="total">NT$0</p><p class="tb-res-pct"><b class="tb-res-remain" data-out="remain"></b><span data-out="pct"></span></p>` +
             `<div class="tb-out"><button type="button" class="tb-btn tb-excel" data-act="excel" aria-label="下載 Excel"><span>下載&nbsp;</span>Excel</button><button type="button" class="tb-btn tb-copy" data-act="copy">複製摘要</button></div></div>` +
             `<p class="tb-sr" aria-live="polite" data-out="live"></p><textarea class="tb-copybox" aria-label="請款摘要（可選取複製）" readonly hidden></textarea></section>`;
     }
@@ -634,14 +634,17 @@
         const vals = (pick) => cols.map((c) => c.ps.reduce((s, p) => s + caseKeys.reduce((t, k) => t + pick(p.cases[k]), 0), 0));
         const row = (cls, label, contract, nums) => `<tr${cls ? ` class="${cls}"` : ""}><th scope="row" class="tb-item">${label}</th>` +
             (all ? `<td class="n">${formatMoney(contract)}</td>` : "") +
-            nums.map((v) => `<td class="n">${formatMoney(v)}</td>`).join("") +
-            `<td class="n tb-sumcol">${formatMoney(nums.reduce((s, v) => s + v, 0))}</td></tr>`;
+            `<td class="n tb-sumcol">${formatMoney(nums.reduce((s, v) => s + v, 0))}</td>` +
+            (all ? `<td class="n tb-remcol">${formatMoney(contract - nums.reduce((s, v) => s + v, 0))}</td>` : "") +
+            nums.map((v) => `<td class="n">${formatMoney(v)}</td>`).join("") + `</tr>`;
         const items = feeItems(cfg);
         const bContract = items.reduce((s, it) => s + it.contract, 0);
         let h = `<div class="tb-scroll-x" tabindex="0" role="region" aria-label="請款明細（可左右捲動）"><table class="tb-table tb-detail"><thead><tr><th scope="col">項目</th>`;
         if (all) h += `<th scope="col">契約金額</th>`;
+        // 契約金額、勾選合計、契約剩餘並排放前面，次別多時不用捲到最右邊才看得到
+        h += `<th scope="col" class="tb-sumcol">勾選合計</th>${all ? `<th scope="col" class="tb-remcol">契約剩餘</th>` : ""}`;
         cols.forEach((c) => { h += `<th scope="col">${c.head}</th>`; });
-        h += `<th scope="col" class="tb-sumcol">勾選合計</th></tr></thead><tbody>`;
+        h += `</tr></thead><tbody>`;
         h += row("tb-subrow", "壹　監造人事費", cfg.pieceContractSubtotal, vals((x) => x.a));
         h += row("tb-subrow", `<button type="button" class="tb-fold" data-act="fees" data-k="fees" aria-expanded="${!!feesOpen}">貳　設施（備）及其他費用<small>${feesOpen ? "收合 7 項" : "展開 7 項"}</small></button>`, bContract, vals((x) => x.b));
         if (feesOpen) {
@@ -758,7 +761,7 @@
         const byCase = keys.map((key) => ({key,name:model.cases.find(c=>c.key===key).name,total:ns.reduce((v,n)=>v+model.periods.find(p=>p.n===n).cases[key].total,0)}));
         const out={a:0,b:0,c:0,total:0};
         ns.forEach(n=>keys.forEach(k=>{const x=model.periods.find(p=>p.n===n).cases[k];out.a+=x.a;out.b+=x.b;out.c+=x.c;out.total+=x.total;itemKeys.forEach(q=>items[q]+=x.items[q]);}));
-        return {periodNs:ns,caseKeys:keys,a:out.a,b:out.b,c:out.c,total:out.total,items,pctOfContract:out.total/cfg.contractTotal*100,byPeriod,byCase};
+        return {periodNs:ns,caseKeys:keys,a:out.a,b:out.b,c:out.c,total:out.total,items,pctOfContract:out.total/cfg.contractTotal*100,remain:cfg.contractTotal-out.total,byPeriod,byCase};
     }
     function parseState(hash, cfg, defaultYr) {
         const fullP=cfg.periods.map(p=>p.n), fullC=cfg.cases.map(c=>c.key), raw=String(hash||"").replace(/^#/,"");
@@ -775,6 +778,8 @@
         if(p.length===cfg.periods.length&&c.length===cfg.cases.length&&(state.year==null||state.year===defaultYr)&&state.feesOpen!==false)return "";
         const q=[];if(p.length!==cfg.periods.length)q.push("p="+formatPeriodList(p));if(c.length!==cfg.cases.length)q.push("c="+c.join(","));if(state.year!=null&&state.year!==defaultYr)q.push("y="+state.year);if(state.feesOpen===false)q.push("f=0");return q.length?"#"+q.join("&"):"";
     }
+    // 契約是四案合一：沒有四案全勾時，標明剩餘只扣了勾選的案
+    function remainLabel(model, s) { return s.caseKeys.length === model.cases.length ? "契約剩餘" : "契約剩餘（只扣勾選案）"; }
     // 複製用摘要：勾選超過 6 次時，各次金額改成依年度合計列出
     function summaryText(cfg,model,periodNs,caseKeys) {
         const s=summarize(cfg,model,periodNs,caseKeys), money=n=>"NT$"+formatMoney(n);
@@ -782,7 +787,7 @@
         const scope=many?periodText(s.periodNs):(s.periodNs.length?s.periodNs.map(n=>"第"+n+"次").join("、"):"無請款次別");
         const perYear=model.yearTotals.map(y=>({y,ns:y.periodNs.filter(n=>s.periodNs.indexOf(n)>=0)})).filter(x=>x.ns.length)
             .map(x=>`${x.y.rocYear} 年（${periodText(x.ns,2)}） ${money(x.ns.reduce((t,n)=>t+s.byPeriod.find(b=>b.n===n).total,0))}`);
-        return ["勾選範圍："+scope,"案別："+(s.byCase.length?s.byCase.map(x=>x.name).join("、"):"無"),"合計："+money(s.total),"壹："+money(s.a),"貳："+money(s.b),"參："+money(s.c),
+        return ["勾選範圍："+scope,"案別："+(s.byCase.length?s.byCase.map(x=>x.name).join("、"):"無"),"合計："+money(s.total),remainLabel(model,s)+"："+money(s.remain)+"（契約 "+money(cfg.contractTotal)+"）","壹："+money(s.a),"貳："+money(s.b),"參："+money(s.c),
             many?"各年度金額："+perYear.join("；"):"各次金額："+s.byPeriod.map(x=>"第"+x.n+"次 "+money(x.total)).join("；"),
             "各案金額："+s.byCase.map(x=>x.name+" "+money(x.total)).join("；"),"以上為預估"].join("\n");
     }
@@ -866,7 +871,8 @@ input:checked + .tb-pick-in .tb-tick::after{content:"";position:absolute;left:6p
 .tb-result{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;align-items:center;gap:6px 22px;margin:22px -28px 0;padding:16px 28px;background:var(--pine);color:#fff;border-radius:0 0 20px 20px}
 .tb-res-scope{font-weight:700;color:#cfe6dc}
 .tb-res-total{font-size:clamp(1.8rem,3.6vw,2.5rem);font-weight:900;line-height:1.15;font-variant-numeric:tabular-nums}
-.tb-res-pct{font-weight:700;color:var(--gold)}
+.tb-res-pct{display:grid;gap:1px;font-weight:700;color:#cfe6dc;font-size:.92rem;font-variant-numeric:tabular-nums}
+.tb-res-remain{font-size:1.12rem;font-weight:900;color:var(--gold)}
 .tb-out{display:flex;gap:8px}
 .tb-root .tb-copy{background:#fff;color:var(--pine);border-color:#fff;min-width:108px}
 .tb-root .tb-excel{background:var(--gold);color:var(--ink);border-color:var(--gold);min-width:108px}
@@ -1026,6 +1032,8 @@ button.tb-case-in[aria-expanded=true]::before{transform:rotate(45deg)}
 .tb-detail .tb-item small{display:inline-block;margin-left:8px;color:var(--mute);font-size:.84rem;font-weight:500}
 .tb-detail .tb-subrow>*{background:#f3f7f4;font-weight:700}
 .tb-detail td.tb-sumcol{font-weight:900}
+.tb-detail td.tb-remcol{font-weight:900;color:var(--teal)}
+.tb-detail .tb-sumrow td.tb-remcol{color:var(--gold)}
 .tb-root .tb-fold{display:flex;flex-wrap:wrap;align-items:center;width:100%;min-height:44px;margin:-9px 0;padding:0;border:0;background:none;text-align:left;font-weight:700}
 .tb-root .tb-fold small{color:var(--teal);font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .tb-case-none .tb-case-in{padding:2px 10px 2px 8px;color:#6b7771}
@@ -1057,11 +1065,11 @@ button.tb-case-in[aria-expanded=true]::before{transform:rotate(45deg)}
 .tb-tip[hidden]{display:none}
 @media (max-width:1100px){.tb-pick-in{max-height:none}.tb-yr{grid-template-columns:minmax(0,1fr);gap:2px}.tb-yr-head{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:0 14px}}
 @media (max-width:900px){.tb-compose{grid-template-columns:minmax(0,1fr);gap:40px}.tb-result{grid-template-columns:minmax(0,1fr) auto}.tb-res-pct{grid-column:1}.tb-yrow{grid-template-columns:4.5em 13em minmax(0,1fr)}.tb-yrow .tb-track{grid-column:1 / -1}.tb-ytotal .tb-ypct{grid-column:3}}
-@media (max-width:640px){.tb-root{--tb-lw:100px;padding-bottom:calc(132px + env(safe-area-inset-bottom))}.tb-wrap{padding:0 16px}.tb-hero{padding:24px 0 92px}.tb-hero-row{margin-top:16px}.tb-count b{font-size:2rem}
+@media (max-width:640px){.tb-root{--tb-lw:100px;padding-bottom:calc(152px + env(safe-area-inset-bottom))}.tb-wrap{padding:0 16px}.tb-hero{padding:24px 0 92px}.tb-hero-row{margin-top:16px}.tb-count b{font-size:2rem}
 .tb-panel{padding:20px 16px 18px;margin-top:-64px}.tb-yr{padding:6px 0}.tb-yr-head{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;align-items:center;gap:0 10px}.tb-yr-head .tb-yr-check{grid-area:1 / 1 / 3 / 2;justify-self:start}.tb-yr-head .tb-yr-amt{grid-area:1 / 2;text-align:left}.tb-yr-head .tb-yr-cnt{grid-area:2 / 2;text-align:left}.tb-yr-head .tb-yr-fold{grid-area:1 / 3 / 3 / 4}.tb-yr-fold{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;margin-left:auto;padding:0;border:0;background:none}.tb-yr-fold i{width:9px;height:9px;border:solid var(--teal);border-width:0 3px 3px 0;transform:rotate(-45deg);transition:transform .15s}.tb-yr-fold[aria-expanded=true] i{transform:rotate(45deg)}
 .tb-yr[data-open="0"] .tb-yr-cards{display:none}.tb-yr-cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.tb-pick-in{padding:7px 10px}.tb-pick-amt{font-size:min(1.08rem,4.4vw)}.tb-upto{width:100%}
 .tb-yrow{grid-template-columns:auto minmax(0,1fr)}.tb-yamt,.tb-ypct,.tb-ytotal .tb-ypct{grid-column:1 / -1}
-.tb-result{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-radius:16px 16px 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:0 12px;box-shadow:0 -8px 24px rgba(14,59,52,.28)}.tb-res-scope{grid-column:1 / -1;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-res-total{font-size:1.6rem}.tb-res-pct{grid-area:3 / 1;font-size:.86rem}.tb-out{grid-area:2 / 2 / 4 / 3;gap:6px}.tb-root .tb-out .tb-btn{min-width:0;padding:0 9px;font-size:.86rem}.tb-excel span{display:none}.tb-root .tb-res-total{font-size:1.32rem}
+.tb-result{position:fixed;left:0;right:0;bottom:0;z-index:20;margin:0;border-radius:16px 16px 0 0;padding:10px 16px calc(10px + env(safe-area-inset-bottom));gap:0 12px;box-shadow:0 -8px 24px rgba(14,59,52,.28)}.tb-res-scope{grid-column:1 / -1;font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.tb-res-total{font-size:1.6rem}.tb-res-pct{grid-area:3 / 1;font-size:.8rem}.tb-res-remain{font-size:.92rem}.tb-out{grid-area:2 / 2 / 4 / 3;gap:6px}.tb-root .tb-out .tb-btn{min-width:0;padding:0 9px;font-size:.86rem}.tb-excel span{display:none}.tb-root .tb-res-total{font-size:1.32rem}
 .tb-bar-area{height:200px}.tb-bar-col{height:calc(var(--h) * 160px)}.tb-cases li{grid-template-columns:5.8em minmax(0,1fr) 6em;font-size:.9rem}
 .tb-label{padding:0 6px}.tb-who small{display:block;margin-left:0;font-size:9px}.tb-table{font-size:.84rem}.tb-table th,.tb-table td{padding:8px 9px}.tb-detail .tb-item{min-width:150px;width:150px;font-size:.82rem}.tb-detail .tb-item small{margin-left:0}}
 @media (prefers-reduced-motion:reduce){.tb-root *,.tb-root *::before,.tb-root *::after{transition:none!important}}
@@ -1126,10 +1134,11 @@ button.tb-case-in[aria-expanded=true]::before{transform:rotate(45deg)}
             const s = summarize(cfg, model, st.periodNs, st.caseKeys);
             const none = !s.periodNs.length ? "請勾選至少一次請款" : !s.caseKeys.length ? "請勾選至少一案" : "";
             out("scope").textContent = none || `已勾選 ${periodText(s.periodNs)}｜${caseText(model, s.caseKeys)}`;
-            out("pct").textContent = `占契約 ${s.pctOfContract.toFixed(2)}%`;
+            out("pct").textContent = `已勾占契約 ${s.pctOfContract.toFixed(2)}%`;
+            out("remain").textContent = remainLabel(model, s) + " NT$" + formatMoney(s.remain);
             if (first) { shown = s.total; out("total").textContent = "NT$" + formatMoney(s.total); } else {
                 rollTo(s.total);
-                out("live").textContent = none || `合計 NT$${formatMoney(s.total)}`;
+                out("live").textContent = none || `合計 NT$${formatMoney(s.total)}，${remainLabel(model, s)} NT$${formatMoney(s.remain)}`;
             }
             model.periods.forEach((p) => { $(`[data-pamt="${p.n}"]`).textContent = "NT$" + formatMoney(summarize(cfg, model, [p.n], st.caseKeys).total); });
             box.hidden = true;
