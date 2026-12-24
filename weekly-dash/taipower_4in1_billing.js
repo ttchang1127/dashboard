@@ -175,7 +175,7 @@
             return {
                 key: r.key, name: r.name, unit: r.unit, contractPm: r.contractPm, perCase, used,
                 remaining: r.contractPm - used, missingInNangang,
-                remainingNote: missingInNangang ? "南港職位表沒有這個職類，待確認" : ""
+                remainingNote: missingInNangang ? "南港不設此職位" + (r.basis ? `（${r.basis}）` : "") : ""
             };
         });
         cases.forEach((c) => c.rows.forEach((x) => { x.remaining = roles.find((r) => r.key === x.roleKey).remaining; }));
@@ -404,8 +404,12 @@
         model.roles.forEach((r) => {
             h += `<tr><th scope="row">${esc(r.name)}</th><td class="n">${r.contractPm}</td>`;
             real.forEach((c) => { h += `<td class="n">${fmtPm2(r.perCase[c.key])}</td>`; });
-            h += `<td class="n">${fmtPm2(r.used)}</td><td class="n"><b>${fmtPm2(r.remaining)}</b></td><td>${esc(r.remainingNote)}</td></tr>`;
+            h += `<td class="n">${fmtPm2(r.used)}</td>${r.missingInNangang ? `<td class="n">—</td>` : `<td class="n"><b>${fmtPm2(r.remaining)}</b></td>`}<td>${esc(r.remainingNote)}</td></tr>`;
         });
+        const free = model.roles.filter((r) => r.missingInNangang);
+        if (free.length) {
+            h += `<tr class="tb-sumrow"><th scope="row">契約餘額（未分配）</th><td colspan="${real.length + 4}" style="text-align:left">${free.map((r) => `${esc(r.name)} ${fmtPm2(r.remaining)} 月`).join("；")}</td></tr>`;
+        }
         h += `</tbody></table></div>`;
         return h;
     }

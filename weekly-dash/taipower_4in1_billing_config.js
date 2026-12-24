@@ -45,16 +45,17 @@
         endDate: END,
         pieceContractSubtotal: 177095070, // 壹 契約小計（式項目按壹的比例請款的分母）
 
-        /* 職類：unit＝人月單價（元）、contractPm＝四案合計契約人月 */
+        /* 職類：unit＝人月單價（元）、contractPm＝四案合計契約人月
+         * basis＝南港不設這個職位的工作說明書條次（只用在備註） */
         roles: [
             { key: "director",  name: "監造主任",       unit: 210729, contractPm: 183 },
             { key: "civil",     name: "土木主辦",       unit: 186783, contractPm: 121 },
             { key: "arch",      name: "建築主辦",       unit: 186783, contractPm: 85 },
             { key: "mep",       name: "機電主辦",       unit: 186783, contractPm: 77 },
-            { key: "civilAsst", name: "土木協辦",       unit: 164752, contractPm: 84 },
+            { key: "civilAsst", name: "土木協辦",       unit: 164752, contractPm: 84, basis: "7.3.1.2.3" },
             { key: "archAsst",  name: "建築協辦",       unit: 164752, contractPm: 67 },
             { key: "mepAsst",   name: "機電協辦",       unit: 164752, contractPm: 30 },
-            { key: "asstInsp",  name: "協辦監造工程員", unit: 138890, contractPm: 109 },
+            { key: "asstInsp",  name: "協辦監造工程員", unit: 138890, contractPm: 109, basis: "7.3.1.2.4" },
             { key: "safety",    name: "職安",           unit: 164752, contractPm: 154 },
             { key: "clerk",     name: "文書兼工務助理", unit: 84292,  contractPm: 182 }
         ],
