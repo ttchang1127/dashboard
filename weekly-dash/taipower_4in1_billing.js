@@ -338,7 +338,7 @@
         let today = "";
         if (t.y === year) {
             const x = OVL + (t.m - 1 + (t.d - 0.5) / daysInMonth(t.y, t.m)) * MW;
-            today = `<div class="tb-today" style="left:${x}px" title="今天 ${fmtDate(model.today)}"><span>今天</span></div>`;
+            today = `<div class="tb-today" style="left:${x}px" title="今天 ${fmtDate(model.today)}"><span>今天 ${fmtMD(model.today)}</span></div>`;
         }
         return `<div class="tb-ov tb-ov-back" style="width:${total}px" aria-hidden="true">${bands}</div>` +
             `<div class="tb-ov tb-ov-front" style="width:${total}px" aria-hidden="true">${lines}${labels}${today}</div>`;
@@ -743,7 +743,7 @@ input:checked + .tb-pick-in .tb-tick::after{content:"";position:absolute;left:8p
 .tb-row{display:contents}
 .tb-grid>*,.tb-row>*{min-width:0}
 .tb-label{position:sticky;left:0;z-index:4;background:#fff;display:flex;align-items:center;padding:0 8px;border-right:1px solid #dbe3dd}
-.tb-h1{height:46px;font-weight:700;color:#3d4a45}
+.tb-h1{height:72px;font-weight:700;color:#3d4a45}
 .tb-h2{font-weight:700;color:#3d4a45;height:54px}
 .tb-mh{display:flex;flex-direction:column;align-items:center;justify-content:center;height:54px;line-height:1.25;position:relative;z-index:1}
 .tb-mh small{font-size:11px;color:#55635d}
@@ -788,8 +788,9 @@ button.tb-cell{cursor:pointer}
 .tb-line-label{position:absolute;top:2px;width:80px;text-align:right;line-height:1.2;z-index:3;padding-right:6px}
 .tb-line-label b{display:block;font-size:.95rem;color:#92400e}
 .tb-line-label span{display:block;font-size:.72rem;color:#92400e}
-.tb-today{position:absolute;top:46px;bottom:0;width:0;border-left:2px dashed #be123c;z-index:3}
-.tb-today span{position:absolute;bottom:0;left:3px;font-size:10px;color:#be123c;background:#fff;padding:0 2px;writing-mode:horizontal-tb}
+.tb-today{position:absolute;top:68px;bottom:0;width:0;border-left:2px dashed #be123c;z-index:3}
+.tb-today span{position:absolute;bottom:100%;left:-1px;transform:translateX(-50%);padding:2px 9px;border-radius:99px;background:#be123c;color:#fff;font-size:12.5px;font-weight:700;line-height:1.4;white-space:nowrap}
+.tb-today span::after{content:"";position:absolute;top:100%;left:50%;margin-left:-4px;border:4px solid transparent;border-bottom:0;border-top-color:#be123c}
 .tb-cw.dim,.tb-mh.dim{opacity:.3}
 .tb-ov .dim{opacity:.28}
 .tb-root button.tb-case-in{border:0;text-align:left;min-height:36px}
