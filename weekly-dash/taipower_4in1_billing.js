@@ -1,5 +1,5 @@
 /* ====================================================================
- * 台電 4 合 1「請款」分頁：計算（純函式）＋畫面
+ * 台電 4 合 1請款預估頁：計算（純函式）＋畫面
  *
  * 資料全在 taipower_4in1_billing_config.js；這裡不放人名、日期、單價。
  * 計算部分不碰 DOM，node 可 require；畫面部分只在 mount() 才碰 DOM。
@@ -448,19 +448,6 @@
             `</div>`;
     }
 
-    function tabButtonHtml(cfg, todayStr, selected) {
-        cfg = cfg || getConfig();
-        todayStr = todayStr || resolveToday();
-        const nb = nextBilling(cfg, todayStr);
-        const sub = nb ? `下次請款 ${fmtMD(nb.billDate)}` : "已無排定的請款";
-        return `
-        <button id="tab-billing" class="tab-button ${selected ? "active" : ""}" data-section="billing" role="tab" aria-selected="${selected ? "true" : "false"}" aria-controls="section-panel">
-            <span class="block text-xs font-bold uppercase tracking-[0.12em] opacity-70">Tab 6</span>
-            <span class="mt-1 block text-sm font-bold leading-snug">Tab 6 請款</span>
-            <span class="mt-1 block text-xs opacity-80">${esc(sub)}</span>
-        </button>`;
-    }
-
     /* ---------------- 樣式（只在瀏覽器注入一次） ---------------- */
     const CSS = `
 .tb-root{--tb-lw:${LABEL_W}px;min-width:0;max-width:100%;color:#1f2937}
@@ -629,6 +616,6 @@ button.tb-cell{cursor:pointer}
     return {
         parseDate, dateKey, daysInMonth, todayTaipei, parseTodayParam, resolveToday,
         monthPersonMonths, heatLevel, formatMoney, compute, nextBilling,
-        renderHtml, tabButtonHtml, mount
+        renderHtml, mount
     };
 });

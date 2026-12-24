@@ -496,26 +496,6 @@ function renderInsights() {
 }
 
 
-// Tab 6 請款：設定檔或程式載入失敗時回空字串，其餘 5 個分頁不受影響
-function billingTabButton() {
-    try {
-        return window.TaipowerBilling ? window.TaipowerBilling.tabButtonHtml(undefined, undefined, state.activeSection === "billing") : "";
-    } catch (error) {
-        return "";
-    }
-}
-
-function renderBillingPanel() {
-    if (!window.TaipowerBilling) return false;
-    sectionsRoot.innerHTML = `<section id="section-panel" class="panel rounded-[28px] p-5 lg:p-6" role="tabpanel" aria-labelledby="tab-billing"></section>`;
-    try {
-        window.TaipowerBilling.mount(document.getElementById("section-panel"));
-    } catch (error) {
-        document.getElementById("section-panel").innerHTML = `<div class="rounded-2xl border border-red-200 bg-red-50 p-4 text-red-700">請款分頁載入失敗：${escapeHtml(error.message)}</div>`;
-    }
-    return true;
-}
-
 function renderAnchors() {
     const sections = state.payload.sections || [];
     anchorBar.innerHTML = sections.map((section, index) => {
@@ -530,7 +510,7 @@ function renderAnchors() {
             <span class="mt-1 block text-xs font-bold leading-relaxed opacity-90">${renderRiskCounts(section.counts)}</span>
         </button>
     `;
-    }).join("") + billingTabButton();
+    }).join("");
     anchorBar.querySelectorAll("[data-section]").forEach((button) => {
         button.addEventListener("click", () => {
             state.activeSection = button.dataset.section;
@@ -958,7 +938,6 @@ function renderSection(section) {
 }
 
 function renderSections() {
-    if (state.activeSection === "billing" && renderBillingPanel()) return;
     const sections = state.payload.sections || [];
     const active = sections.find((section) => section.key === state.activeSection) || sections[0];
     if (!active) {
