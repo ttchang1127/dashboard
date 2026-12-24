@@ -956,40 +956,72 @@ function render() {
     renderCaseOverview();  // 同理：卡片要標示目前選中的案
 }
 
-// Keep the confirmed Guangfeng staffing visible if another report refresh publishes an
-// older copy of the audit JSON. Remove this guard after every writer reads the
-// corrected reminder list rather than a stale local snapshot.
-function correctStaleGuangfengStaffing(payload) {
-    const section = payload.sections?.find(item => item.key === "guangfeng");
-    const director = section?.staffing?.find(item => item.role === "監造主任");
-    if (!director || !director.person.includes("鄭光宏")) return;
+/* 案別和人員以共用檔 taipower_4in1_shared.js 為準（和請款頁同一份，2026-12-24）。
+ * 提醒清單 V3 匯出的 JSON 仍提供期限、核准狀態、待辦；人名和案名用共用檔蓋過去。
+ * 換了人的職務，原本的核准狀態不沿用，改標「待核對」。 */
+const SHARED_ROLE = {
+    "監造主任": "director", "主辦監造工程師": "civil", "協辦監造工程師": "civilAsst", "協辦監造工程員": "asstInsp",
+    "職安人員": "safety", "文書人員／工務助理": "clerk", "機電主辦監造工程師": "mep", "協辦建築監造工程師": "archAsst",
+    "建築主辦監造工程師": "arch", "主辦建築監造工程師": "arch"
+};
 
-    section.staffing = section.staffing.map(item => {
-        if (item.role === "監造主任") return { ...item, person: "林耀堂" };
-        if (item.role === "建築主辦監造工程師") {
-            return { ...item, role: "主辦建築監造工程師", person: "李哲維" };
-        }
-        if (item.role === "協辦建築監造工程師") {
-            return { ...item, person: "待應徵", approval: "—" };
-        }
-        return item;
+function taipeiToday() {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Taipei", year: "numeric", month: "2-digit", day: "2-digit" }).format(new Date());
+}
+
+// 某案某職務在 day 當天的人：在任者優先，其次最快要到任的，最後才是最近離任的
+function sharedHolder(sharedCase, roleKey, day) {
+    const spans = [];
+    (sharedCase.rows || []).filter((row) => row.role === roleKey && row.person).forEach((row) => {
+        row.segments.filter((seg) => !seg.handover).forEach((seg) => spans.push({ person: row.person, from: seg.from, to: seg.to }));
     });
-    section.note = "預計開工日：115/12/15（暫定，以台電書面通知為準）。";
-    const card = payload.caseOverview?.find(item => item.key === "guangfeng");
-    if (card) {
-        card.subtitle = "廣豐D/S新建工程（土建統包）｜預計115/12/15開工（暫定）";
-        card.staffing.approvalPending = section.staffing.filter(item => item.approval === "待核對").length;
-        card.staffing.arrivalToVerify = section.staffing.filter(item => item.person.includes("預計")).length;
-    }
-    const fixOwner = item => {
-        if (!item || typeof item !== "object") return;
-        if (item.task?.startsWith("廣豐") && item.owner?.includes("廣豐主任")) {
-            item.owner = "林耀堂";
-            item.manager = "視該員副理";
+    const now = spans.find((x) => x.from <= day && day <= x.to);
+    const next = spans.filter((x) => x.from > day).sort((x, y) => (x.from < y.from ? -1 : 1))[0];
+    const last = spans.filter((x) => x.to < day).sort((x, y) => (x.to > y.to ? -1 : 1))[0];
+    return now || next || last || null;
+}
+
+function applySharedData(payload, shared, day) {
+    if (!shared) return;
+    const activeAt = (person, exceptKey) => shared.cases.find((c) => c.key !== exceptKey && (c.rows || []).some((row) =>
+        row.person === person && row.segments.some((seg) => !seg.handover && seg.from <= day && day <= seg.to)));
+    shared.cases.forEach((sc) => {
+        const section = payload.sections?.find((item) => item.key === sc.key);
+        const card = payload.caseOverview?.find((item) => item.key === sc.key);
+        if (!section) return;
+        [section, card].filter(Boolean).forEach((item) => { item.title = sc.name; item.subtitle = sc.fullName; });
+        section.companyCaseNo = sc.code;
+        if (!section.staffing?.length) return;
+        section.staffing = section.staffing.map((item) => {
+            const holder = sharedHolder(sc, SHARED_ROLE[item.role], day);
+            if (!holder) return item;
+            const role = SHARED_ROLE[item.role] === "arch" ? "主辦建築監造工程師" : item.role;
+            const elsewhere = holder.from > day ? activeAt(holder.person, sc.key) : null;
+            return {
+                ...item, role,
+                person: holder.person + (elsewhere ? `（目前在${elsewhere.name}）` : ""),
+                approval: item.person === holder.person ? item.approval : "待核對"
+            };
+        });
+        if (card?.staffing) {
+            card.staffing.approvalPending = section.staffing.filter((item) => item.approval === "待核對").length;
+            card.staffing.arrivalToVerify = section.staffing.filter((item) => /報到|招募/.test(item.person)).length;
         }
-        Object.values(item).forEach(fixOwner);
-    };
-    fixOwner(payload);
+        if (sc.key !== "guangfeng") return;
+        // 廣豐待辦的負責人在 V3 寫「廣豐主任」，換成共用檔的監造主任
+        const director = sharedHolder(sc, "director", day);
+        section.note = "預計開工日：115/12/15（暫定，以台電書面通知為準）。";
+        if (card) card.subtitle = `${sc.fullName}｜預計115/12/15開工（暫定）`;
+        const fixOwner = (item) => {
+            if (!item || typeof item !== "object") return;
+            if (director && item.task?.startsWith("廣豐") && item.owner?.includes("廣豐主任")) {
+                item.owner = director.person;
+                item.manager = "視該員副理";
+            }
+            Object.values(item).forEach(fixOwner);
+        };
+        fixOwner(payload);
+    });
 }
 
 async function init() {
@@ -997,7 +1029,7 @@ async function init() {
         const response = await fetch("./taipower_4in1_audit.json?v=" + Date.now(), { cache: "no-store" });
         if (!response.ok) throw new Error(`無法讀取資料檔：${response.status}`);
         state.payload = await response.json();
-        correctStaleGuangfengStaffing(state.payload);
+        applySharedData(state.payload, window.TAIPOWER_SHARED, taipeiToday());
         render();
     } catch (error) {
         summaryGrid.innerHTML = "";
