@@ -137,7 +137,7 @@
     // 貳的 7 項，照契約項次排
     function feeItems(cfg) {
         const f = cfg.fees;
-        return f.ratioItems.map((x) => ({ no: x.no, key: x.key, name: x.name, contract: x.amount }))
+        return f.ratioItems.map((x) => ({ no: x.no, key: x.key, name: x.name, contract: x.amount, note: x.manual ? "目前為 0，有實際費用才請" : "" }))
             .concat([
                 { no: f.vehicle.no, key: "vehicle", name: f.vehicle.name, contract: f.vehicle.unit * f.vehicle.contractCount },
                 { no: f.award.no, key: "award", name: f.award.name, contract: f.award.unit * f.award.contractCount, note: "有得獎才請" }
@@ -216,7 +216,9 @@
                         if (x.roleKey === f.vehicle.followRole) directorPm += mi.pm;
                     });
                 });
-                const ratioItems = f.ratioItems.map((it) => ({ key: it.key, name: it.name, contract: it.amount, value: a_raw / cfg.pieceContractSubtotal * it.amount }));
+                // manual 項目不按比例，只加設定檔列出的實際費用
+                const manualSum = (key) => (cfg.manualFees || []).filter((w) => w.period === p.n && w.caseKey === c.key && w.key === key).reduce((s, w) => s + w.amount, 0);
+                const ratioItems = f.ratioItems.map((it) => ({ key: it.key, name: it.name, contract: it.amount, value: it.manual ? manualSum(it.key) : a_raw / cfg.pieceContractSubtotal * it.amount }));
                 const ratio = ratioItems.reduce((s, it) => s + it.value, 0);
                 const vehicle = directorPm * f.vehicle.unit;
                 const award = (cfg.awards || [])
@@ -573,7 +575,7 @@
             `<details class="tb-sec" open><summary><h2>契約數量表</h2></summary>${contractTableHtml(model)}</details>` +
             (y116.periodNs.length ? `<section class="tb-total116"><h2>${y116.rocYear} 年度預計總額（${esc(y116.label)}）</h2><p class="tb-116">NT$${formatMoney(y116.total)}</p>` +
             `<p>${y116.periodNs.map((n) => `第${n}次 ${formatMoney(model.periods[n - 1].total)}`).join(" ＋ ")}${skipped ? `（第${skipped}次不是 ${y116.rocYear} 年的，不列入）` : ""}</p></section>` : "") +
-            `<p class="tb-note">說明：全部是預估；式項目按壹的累計比例；南港數量暫用剩餘數。熱力圖右側的累計金額只計壹（人事費）；貳、參在請款明細和累計請款表。得獎費預設沒有，設定檔列了才加。</p>` +
+            `<p class="tb-note">說明：全部是預估。貳的第 1、4、5、6 項按壹的請款比例；第 3 項每案 1 輛車，從派駐日起按月，不足整月 ÷ 30；第 2、7 項目前為 0。南港數量暫用剩餘數。熱力圖右側的累計金額只計壹（人事費）；貳、參在請款明細和累計請款表。</p>` +
             `</div><div class="tb-tip" role="tooltip" hidden></div></div>`;
     }
 

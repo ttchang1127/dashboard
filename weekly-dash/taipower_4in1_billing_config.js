@@ -8,6 +8,9 @@
  *      { period: 2, caseKey: "guanyin", count: 1, note: "得獎說明" }
  *   period＝第幾次請款；金額＝count × fees.award.unit（也可直接寫 amount: 元 覆寫）。
  *
+ * 【材料設備抽（檢）驗費】目前都是 0（Tim 2026-12-24）。有實際費用時在 manualFees 加一筆：
+ *      { period: 2, caseKey: "guanyin", key: "testing", amount: 50000 }
+ *
  * 【換請款日】改 periods 的 billDate；每期涵蓋月份改 firstMonth／lastMonth。
  *
  * 【單價、契約數量】改 roles（unit＝人月單價、contractPm＝契約人月）與 fees。
@@ -49,6 +52,7 @@
 
         /* 貳 設施(備)及其他費用
          * no＝契約項次，畫面照項次排列
+         * manual: true 的項目不按比例，目前為 0；有實際費用時寫在下面的 manualFees
          * ratioItems：按壹的比例請（該案該期壹 ÷ pieceContractSubtotal × amount）
          * vehicle：車輛費，每案 1 車，人月同 followRole 這個職類的人月
          * award：得獎／查核優良作業費，有得獎才在 awards 列 */
@@ -58,7 +62,7 @@
                 { no: 4, key: "office", name: "辦公室設備及維護費（含辦公桌椅、網路、電腦、軟體、事務機、耗材（含紙張）及雜支、場地清潔等）", amount: 3807491 },
                 { no: 5, key: "drawings", name: "監造圖說及文件報告製作費、工程竣工/驗收作業費、監造技術服務竣工等作業費（含相關人員費用、文具（書）費用、本工作竣工報告等）及其他", amount: 21532676 },
                 { no: 6, key: "safetyGear", name: "勞工安全衛生護具費", amount: 670501 },
-                { no: 7, key: "testing", name: "材料設備抽（檢）驗費", amount: 4310367 }
+                { no: 7, key: "testing", name: "材料設備抽（檢）驗費", amount: 4310367, manual: true }
             ],
             vehicle: { no: 3, name: "工地車輛費用", unit: 28736, followRole: "director", contractCount: 300 },
             award: { no: 2, name: "優質獎、金質獎、金安獎、環保（公司級或縣市政府以上）獲獎或工程施工查核成績優良作業費", unit: 57472, contractCount: 20 }
@@ -74,6 +78,9 @@
 
         /* 得獎費清單：預設沒有。格式見檔頭。 */
         awards: [],
+
+        /* 不按比例、照實際費用請的項目（貳-7）。預設沒有。格式見檔頭。 */
+        manualFees: [],
 
         /* 四案、人員、派駐日期：在 taipower_4in1_shared.js，和稽核頁共用 */
         cases: shared.cases
