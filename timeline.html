@@ -387,6 +387,13 @@ const groups = [
       P('SD076-05D','中正路','變更設計','2026-12-31'),
       P('SD076-02D','振興路及長壽路口','','2026-12-31'),
     ]},
+    {name:'詹子瑩', company:'兆豐', projects:[
+      P('SC689-01D','生活圈道路','基本設計','2026-12-31'),
+      P('SC689-01D','生活圈道路','細部設計（116.12.01啟動，暫定執行半年）','2028-05-31',{start:'2027-12-01',predicted:true}),
+      P('SC795-04D','和平路下水道','變更設計','2026-12-31'),
+      P('SC795-08D','南工路下水道工程(三期)','設計','2027-03-31'),
+      P('SC795-10D','文化一路側溝','局部規劃報告','2026-12-31'),
+    ]},
   ]},
 
   { key:'qiufazhong', title:'法忠組（台電龍潭案）', desc:'台電龍潭案（龍顯聖亭）人力。', people:[
@@ -485,14 +492,22 @@ const groups = [
       P('JD031-08','115農業局','設計','2026-11-30',{predicted:true}),
       P('JD031-03','115農業局','監造','2027-08-31',{predicted:true}),
     ], pending:['未來監造案：JD030-17（原民局）', 'JD030 災害修復工程－監造', 'JD030 議員工務款－監造', 'JD031-08（農業局）－監造']},
-  ]},
-
-  { key:'ungrouped', title:'尚未分組', desc:'目前尚未編組的人員與既有案件。', people:[
     {name:'王宥達', company:'九鼎', projects:[ P('JD008','新北市備用水井建置計畫統包工程(丙區)','監造','2026-12-31'), P('JD030','115原民局','支援','2027-03-31',{start:'2027-01-01'}) ]},
     {name:'蕭家璨', company:'世合', projects:[
       P('SC844-08S','成功路專案','','2026-12-31'),
       P('JD049-03S','人行道開口(中山路)','','2026-12-31'),
     ], pending:['後續：跟囿任組討論是否接抽泥']},
+    {name:'邱昰棋', projects:[]},
+  ]},
+
+  { key:'assistants', title:'助理組', desc:'', people:[
+    {name:'楊萬璽', projects:[]},
+    {name:'李佳穎', projects:[]},
+    {name:'石婷瑄', projects:[], pending:['育嬰假至民國 116 年 9 月 11 日']},
+    {name:'徐嘉妤', projects:[]},
+  ]},
+
+  { key:'ungrouped', title:'尚未分組', desc:'目前尚未編組的人員與既有案件。', people:[
     {name:'李俊毅', company:'世合', projects:[ P('SC846-01S','青山路專案','','2026-10-31') ], pending:['後續：接龍慈路專案']},
     {name:'吳諾樸', company:'九鼎', projects:[ P('JD049-01S','機動開口－現場','','2027-03-31') ], pending:['後續：暫無安排案件']},
     {name:'田浩帆', company:'九鼎', projects:[
@@ -507,19 +522,6 @@ const groups = [
         predicted:true, note:'預排接任陳宗霆，交接日期待確認',
       }),
     ], pending:['116 年 3 月預排接任陳宗霆的龍顯聖亭案監造工作']},
-    {name:'詹子瑩', company:'兆豐', projects:[
-      P('SC689-01D','生活圈道路','基本設計','2026-12-31'),
-      P('SC689-01D','生活圈道路','細部設計（116.12.01啟動，暫定執行半年）','2028-05-31',{start:'2027-12-01',predicted:true}),
-      P('SC795-04D','和平路下水道','變更設計','2026-12-31'),
-      P('SC795-08D','南工路下水道工程(三期)','設計','2027-03-31'),
-      P('SC795-10D','文化一路側溝','局部規劃報告','2026-12-31'),
-    ]},
-    {name:'邱昰棋', projects:[]},
-    {name:'楊萬璽', projects:[]},
-    {name:'李佳穎', projects:[]},
-    {name:'石婷瑄', projects:[]},
-    {name:'徐嘉妤', projects:[]},
-    {name:'洪宜均', projects:[]},
   ]},
 ];
 
@@ -646,7 +648,8 @@ function sectionHTML(title, desc, people){
     + '<span class="mini-edge">終點 '+rocShort(RANGE_END)+'</span>'
     + '</div>';
   return '<section class="section expanded">'
-    + '<div class="section-head"><h2>'+title+'</h2><span class="cnt">'+people.length+' 人</span><span class="chev">▾</span><p>'+desc+'</p>'+miniToday+'</div>'
+    + '<div class="section-head"><h2>'+title+'</h2><span class="cnt">'+people.length+' 人</span><span class="chev">▾</span>'
+    + (desc?'<p>'+desc+'</p>':'')+miniToday+'</div>'
     + '<div class="scrollwrap"><div class="chart" style="width:'+(210+chartW)+'px">'+body+'</div></div>'
     + '</section>';
 }
