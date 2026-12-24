@@ -1010,8 +1010,22 @@ function applySharedData(payload, shared, day) {
         if (sc.key !== "guangfeng") return;
         // 廣豐待辦的負責人在 V3 寫「廣豐主任」，換成共用檔的監造主任
         const director = sharedHolder(sc, "director", day);
-        section.note = "預計開工日：115/12/15（暫定，以台電書面通知為準）。";
-        if (card) card.subtitle = `${sc.fullName}｜預計115/12/15開工（暫定）`;
+        // 派駐日以共用檔為準；V3 匯出的舊日期、倒數在這裡換掉
+        const [y, m, d] = sc.startDate.split("-");
+        const roc = `${y - 1911}/${m}/${d}`;
+        const left = Math.round((Date.parse(sc.startDate) - Date.parse(day)) / 86400000);
+        section.note = `監造派駐日：${roc}（預估，以台電書面通知為準）。`;
+        if (card) card.subtitle = `${sc.fullName}｜預估${roc}派駐`;
+        const isStart = (item) => item?.task === "廣豐D/S監造派駐啟動";
+        [card?.nextDue, ...(section.activeItems || [])].filter(isStart).forEach((item) => {
+            item.dueLabel = `${roc}（預估派駐日；待正式確認）`;
+            item.dueDate = sc.startDate;
+            item.daysLeft = left;
+            if ("diff" in item) { item.diff = left; item.diffLabel = left < 0 ? `逾期 ${-left} 天` : `D-${left} 追蹤`; }
+        });
+        (payload.trackedItems || []).forEach((item) => {
+            if (item.blockedImpact) item.blockedImpact = item.blockedImpact.replace(/派駐日暫定\d+\/\d+\/\d+/, `派駐日預估${roc}`);
+        });
         const fixOwner = (item) => {
             if (!item || typeof item !== "object") return;
             if (director && item.task?.startsWith("廣豐") && item.owner?.includes("廣豐主任")) {

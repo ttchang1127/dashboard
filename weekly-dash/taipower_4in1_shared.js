@@ -31,6 +31,7 @@
     "use strict";
     const END = "2027-09-30"; // 三案預估結束日（含）。原表寫 9/31，更正。
     const seg = (from, to) => ({ from, to: to || END });
+    const GF = "2027-03-01"; // 廣豐派駐日（預估，Tim 2026-12-24 定案）。改這一行，兩頁的日期、倒數、金額一起變
 
     return {
         endDate: END,
@@ -69,15 +70,16 @@
                 key: "guangfeng", code: "SD116-02S",
                 name: "廣豐D/S案", fullName: "廣豐D/S新建工程（土建統包）",
                 estimated: true,
-                note: "尚未派駐，預估 2027/3/1 起（預估）",
+                startDate: GF, // 還沒派駐的案才寫；稽核頁的派駐待辦和倒數用這天
+                note: `尚未派駐，預估 ${GF.split("-").map(Number).join("/")} 起`,
                 rows: [
-                    { role: "director",  person: "林耀堂", segments: [seg("2027-03-01")] },
-                    { role: "arch",      person: "李哲維", segments: [seg("2027-03-01")] },
-                    { role: "mep",       person: "管傳鈴", segments: [seg("2027-03-01")] },
-                    { role: "archAsst",  person: "吳諾樸", segments: [seg("2027-03-01")] },
-                    { role: "asstInsp",  person: "蕭凱馨", segments: [seg("2027-03-01")] },
-                    { role: "safety",    person: "黃明秋", segments: [seg("2027-03-01")] },
-                    { role: "clerk",     person: "侯品辛", segments: [seg("2027-03-01")] }
+                    { role: "director",  person: "林耀堂", segments: [seg(GF)] },
+                    { role: "arch",      person: "李哲維", segments: [seg(GF)] },
+                    { role: "mep",       person: "管傳鈴", segments: [seg(GF)] },
+                    { role: "archAsst",  person: "吳諾樸", segments: [seg(GF)] },
+                    { role: "asstInsp",  person: "蕭凱馨", segments: [seg(GF)] },
+                    { role: "safety",    person: "黃明秋", segments: [seg(GF)] },
+                    { role: "clerk",     person: "侯品辛", segments: [seg(GF)] }
                 ]
             },
             {
